@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<title>TikTok-স্টাইল ভিডিও + Adsterra + ব্যানার</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: Arial, sans-serif; background: #f9f9f9; text-align: center; }
+
+  /* স্থির ব্যানার */
+  #fixedTopBanner, #fixedBottomBanner {
+    position: fixed;
+    width: 100%;
+    max-width: 400px;
+    left: 50%;
+    transform: translateX(-50%);
+    height: 90px;
+    border-radius: 6px;
+    overflow: hidden;
+    z-index: 1000;
+  }
+  #fixedTopBanner { top: 0; }
+  #fixedBottomBanner { bottom: 0; }
+
+  /* ভিডিও wrapper */
+  #videoWrapper {
+    position: relative;
+    width: 100%;
+    max-width: 400px;
+    margin: 120px auto 120px auto; /* ব্যানারের জন্য margin */
+  }
+
+  #player, #adsterraVideoAd {
+    width: 100%;
+    height: 600px;
+    border-radius: 12px;
+    transition: opacity 1s ease;
+  }
+
+  #adsterraVideoAd { display: none; position: absolute; top: 0; left: 0; }
+  
+  .share-btn {
+    display: inline-block;
+    margin: 15px 0;
+    padding: 12px 24px;
+    background: #25D366;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 10px;
+    font-weight: bold;
+    font-size: 16px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+  }
+</style>
+</head>
+<body>
+
+<!-- উপরের স্থির ব্যানার -->
+<div id="fixedTopBanner"></div>
+
+<!-- ভিডিও এবং Adsterra ভিডিও অ্যাড -->
+<div id="videoWrapper">
+  <div id="player"></div>
+  <div id="adsterraVideoAd"></div>
+</div>
+
+<!-- WhatsApp শেয়ার বাটন -->
+<a class="share-btn" id="whatsappShare" href="#" target="_blank">WhatsApp-এ শেয়ার করুন</a>
+
+<!-- নিচের স্থির ব্যানার -->
+<div id="fixedBottomBanner"></div>
+
+<script>
+  // কনফিগ
+  const videoId = "Ak3JBt3K4E4"; // ✅ YouTube ভিডিও আইডি
+  const siteUrl = "https://example.com"; // তোমার ওয়েবসাইট URL বসাও
+  const bannerKeys = {
+    top: "YOUR-BANNER-KEY-HERE",     // উপরের ব্যানার
+    bottom: "YOUR-BANNER-KEY-HERE",  // নিচের ব্যানার
+    video: "YOUR-VIDEO-KEY-HERE"     // ভিডিও অ্যাড
+  };
+
+  // Ad লোড ফাংশন
+  function loadAd(containerId, key, height=90) {
+    const container = document.getElementById(containerId);
+    if(container.hasChildNodes()) return;
+    const iframe = document.createElement("iframe");
+    iframe.width = "100%";
+    iframe.height = height;
+    iframe.style.border = "0";
+    iframe.src = `https://www.profitabledisplaynetwork.com/${key}/invoke.js`;
+    container.appendChild(iframe);
+  }
+
+  // স্থির ব্যানার লোড
+  loadAd("fixedTopBanner", bannerKeys.top);
+  loadAd("fixedBottomBanner", bannerKeys.bottom);
+
+  // YouTube API লোড
+  var tag = document.createElement('script');
+  tag.src = "https://www.youtube.com/iframe_api";
+  var firstScriptTag = document.getElementsByTagName('script')[0];
+  firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+  var player;
+  function onYouTubeIframeAPIReady() {
+    player = new YT.Player('player', {
+      videoId: videoId,
+      playerVars: { autoplay: 1, controls: 0, modestbranding: 1 },
+      events: { 'onStateChange': onPlayerStateChange }
+    });
+  }
+
+  // ভিডিও শেষ হলে Adsterra ভিডিও চালু
+  function onPlayerStateChange(event) {
+    if (event.data === YT.PlayerState.ENDED) {
+      const playerDiv = document.getElementById("player");
+      const adDiv = document.getElementById("adsterraVideoAd");
+      playerDiv.style.opacity = 0;
+      setTimeout(() => {
+        playerDiv.style.display = "none";
+        loadAd("adsterraVideoAd", bannerKeys.video, 600);
+        adDiv.style.display = "block";
+        adDiv.style.opacity = 1;
+      }, 500);
+    }
+  }
+
+  // WhatsApp শেয়ার লিংক
+  const shareText = `এই ভিডিওটা দেখুন 👉 ${siteUrl}`;
+  document.getElementById("whatsappShare").href =
+    `https://api.whatsapp.com/send?text=${encodeURIComponent(shareText)}`;
+</script>
+
+</body>
+</html>
